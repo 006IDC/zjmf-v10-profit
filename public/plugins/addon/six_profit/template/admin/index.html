@@ -1,0 +1,378 @@
+<div id="content" class="six-profit" v-cloak>
+  <com-config>
+    <t-card class="list-card-container">
+      <t-alert
+        v-if="!canReport && !canCost && !canAccounts"
+        message="请为当前角色分配报表、成本或往来权限"
+      ></t-alert>
+      <t-tabs v-else v-model="tab" @change="changeTab">
+        <t-tab-panel v-if="canReport" value="overview" label="利润概览">
+          <div class="common-header top">
+            <t-space break-line size="small">
+              <t-date-range-picker style="width: 266px" v-model="period" :clearable="false" @change="reload"></t-date-range-picker>
+              <t-select style="width: 182px"
+                v-model="filter.product_id"
+                placeholder="全部商品"
+                filterable
+                clearable
+                @change="reload"
+              >
+                <t-option v-for="p in products" :key="p.id" :value="p.id" :label="p.name+' #'+p.id"></t-option>
+              </t-select>
+              <t-button @click="reload">查询</t-button>
+            </t-space>
+          </div>
+          <t-alert v-if="!loading && Number(summary.missing)>0" style="margin-bottom:16px" theme="warning" :message="'还有 '+summary.missing+' 项缺少成本，已核算毛利仅覆盖成本已确认的订单。点击待补成本查看明细。'"></t-alert>
+          <t-descriptions :column="4" bordered>
+            <t-descriptions-item label="净销售额">
+              <t-link theme="primary" @click="goOrders('')">{{money(summary.net)}}</t-link>
+            </t-descriptions-item>
+            <t-descriptions-item label="已确认直接成本">{{money(summary.cost)}}</t-descriptions-item>
+            <t-descriptions-item label="已核算毛利">
+              <t-link theme="primary" @click="goOrders('known')">{{money(summary.profit)}}</t-link>
+            </t-descriptions-item>
+            <t-descriptions-item label="毛利率">{{summary.margin || '—'}}</t-descriptions-item>
+            <t-descriptions-item label="成功退款">{{money(summary.refund)}}</t-descriptions-item>
+            <t-descriptions-item label="采购退回">{{money(summary.returned)}}</t-descriptions-item>
+            <t-descriptions-item label="待补成本">
+              <t-link theme="primary" @click="goOrders('missing')">
+                {{summary.missing || 0}} 项 / {{money(summary.pending)}}
+              </t-link>
+            </t-descriptions-item>
+            <t-descriptions-item label="本期亏损">
+              <t-link theme="primary" @click="goOrders('loss')">{{summary.loss || 0}} 项</t-link>
+            </t-descriptions-item>
+          </t-descriptions>
+          <t-divider align="left">每日汇总</t-divider>
+          <t-table row-key="date" :data="days" :columns="dayColumns" :loading="loading" size="medium" hover>
+            <template #net="{row}">{{money(row.net)}}</template>
+            <template #cost="{row}">{{money(row.cost)}}</template>
+            <template #profit="{row}">{{money(row.profit)}}</template>
+          </t-table>
+          <t-divider align="left">商品毛利排行</t-divider>
+          <t-table
+            row-key="product_id"
+            :data="productTotals"
+            :columns="productColumns"
+            :loading="loading"
+            size="medium"
+            hover
+          >
+            <template #net="{row}">{{money(row.net)}}</template>
+            <template #cost="{row}">{{money(row.cost)}}</template>
+            <template #profit="{row}">{{money(row.profit)}}</template>
+            <template #op="{row}">
+              <t-button theme="default" variant="text" @click="goProduct(row)">查看订单</t-button>
+            </template>
+          </t-table>
+        </t-tab-panel>
+        <t-tab-panel v-if="canCost" value="costs" label="成本配置">
+          <div class="common-header top">
+            <t-space break-line size="small">
+              <t-button @click="openRule()">新增成本规则</t-button>
+              <t-button theme="default" @click="openImport">Excel 导入</t-button>
+            </t-space>
+            <t-space break-line size="small">
+              <t-date-range-picker style="width: 266px" v-model="period" :clearable="false"></t-date-range-picker>
+              <t-button theme="default" @click="previewRebuild">补算缺成本订单</t-button>
+            </t-space>
+          </div>
+          <t-table
+            row-key="id"
+            :data="rules"
+            :columns="ruleColumns"
+            :loading="rulesLoading"
+            size="medium"
+            hover
+          >
+            <template #cycle="{row}">{{row.cycle || "所有周期"}}</template>
+            <template #amount="{row}">{{row.new_cost === null ? "—" : money(row.new_cost)}}</template>
+            <template #renew_cost="{row}">{{row.renew_cost === null ? "—" : money(row.renew_cost)}}</template>
+          </t-table>
+          <div class="bottom-box">
+            <com-pagination
+              v-if="ruleCount"
+              :total="ruleCount"
+              :page="rulePage"
+              :limit="ruleLimit"
+              @page-change="changeRulePage"
+            ></com-pagination>
+          </div>
+        </t-tab-panel>
+        <t-tab-panel v-if="canReport" value="orders" label="订单明细">
+          <div class="common-header top">
+            <t-space break-line size="small">
+              <t-date-range-picker style="width: 266px"
+                v-model="period"
+                :clearable="false"
+                @change="searchOrders"
+              ></t-date-range-picker>
+              <t-input style="width: 168px"
+                v-model.trim="filter.keyword"
+                placeholder="订单号或客户"
+                clearable
+                @keypress.enter.native="searchOrders"
+              ></t-input>
+              <t-select style="width: 182px"
+                v-model="filter.product_id"
+                placeholder="全部商品"
+                filterable
+                clearable
+                @change="searchOrders"
+              >
+                <t-option v-for="p in products" :key="p.id" :value="p.id" :label="p.name+' #'+p.id"></t-option>
+              </t-select>
+              <t-select style="width: 124px" v-model="filter.kind" placeholder="新购或续费" clearable @change="searchOrders">
+                <t-option value="new" label="新购"></t-option>
+                <t-option value="renew" label="续费"></t-option>
+              </t-select>
+              <t-select style="width: 124px" v-model="filter.state" placeholder="成本状态" clearable @change="searchOrders">
+                <t-option value="known" label="已核算"></t-option>
+                <t-option value="missing" label="待核算"></t-option>
+                <t-option value="loss" label="亏损"></t-option>
+              </t-select>
+              <t-button @click="searchOrders">查询</t-button>
+              <t-button theme="default" @click="resetOrders">清除筛选</t-button>
+              <t-button v-if="canExport" theme="default" :loading="exporting" @click="exportOrders">
+                导出 Excel
+              </t-button>
+            </t-space>
+          </div>
+          <t-table
+            row-key="item_id"
+            :data="orders"
+            :columns="orderColumns"
+            :loading="ordersLoading"
+            size="medium"
+            hover
+          >
+            <template #order_no="{row}">
+              <a :href="orderLink(row.order_id)" target="_blank" rel="noopener">{{row.order_no}}</a>
+            </template>
+            <template #discount="{row}">{{money(row.discount)}}</template>
+            <template #sales="{row}">{{money(row.sales)}}</template>
+            <template #refund="{row}">{{money(row.refund)}}</template>
+            <template #returned="{row}">{{money(row.returned)}}</template>
+            <template #kind="{row}">{{row.kind === 'renew' ? '续费' : '新购'}}</template>
+            <template #net="{row}">{{money(row.net)}}</template>
+            <template #cost="{row}">{{row.state === 'missing' ? '待核算' : money(row.cost)}}</template>
+            <template #profit="{row}">{{row.state === 'missing' ? '—' : money(row.profit)}}</template>
+            <template #op="{row}">
+              <t-space>
+                <t-link v-if="canCost" theme="primary" @click="openAdjust(row)">成本修正</t-link>
+                <t-link v-if="canCost && row.state !== 'missing'" theme="primary" @click="openRebate(row)">
+                  采购退回
+                </t-link>
+                <t-link theme="primary" @click="openHistory(row)">历史</t-link>
+              </t-space>
+            </template>
+          </t-table>
+          <div class="bottom-box">
+            <com-pagination
+              v-if="orderCount"
+              :total="orderCount"
+              :page="filter.page"
+              :limit="filter.limit"
+              @page-change="changeOrderPage"
+            ></com-pagination>
+          </div>
+        </t-tab-panel>
+        <t-tab-panel v-if="canAccounts" value="accounts" label="应收应付" :disabled="!canAccounts">
+          <div class="common-header top">
+            <t-button v-if="canAccounts" @click="openPayable()">登记应付</t-button>
+            <t-space break-line size="small">
+              <t-date-range-picker style="width: 266px"
+                v-model="period"
+                :clearable="false"
+                @change="searchAccounts"
+              ></t-date-range-picker>
+              <t-input style="width: 168px"
+                v-model.trim="accountFilter.keyword"
+                placeholder="订单号或往来方"
+                clearable
+                @keypress.enter.native="searchAccounts"
+              ></t-input>
+              <t-select style="width: 144px" v-model="accountFilter.mode" placeholder="业务类型" @change="searchAccounts">
+                <t-option value="receivable" label="待收"></t-option>
+                <t-option value="payable" label="应付"></t-option>
+                <t-option value="log" label="收付款日志"></t-option>
+              </t-select>
+              <t-button @click="searchAccounts">查询</t-button>
+            </t-space>
+          </div>
+          <t-table
+            v-if="accountFilter.mode !== 'log'"
+            row-key="id"
+            :data="accounts"
+            :columns="accountFilter.mode === 'receivable' ? receivableColumns : accountColumns"
+            :loading="accountsLoading"
+            size="medium"
+            hover
+          >
+            <template #amount="{row}">{{money(row.amount)}}</template>
+            <template #paid="{row}">{{money(row.paid)}}</template>
+            <template #balance="{row}">{{money(row.balance)}}</template>
+            <template #op="{row}">
+              <t-button
+                v-if="canAccounts && accountFilter.mode === 'payable' && Number(row.balance) > 0"
+                theme="default"
+                variant="text"
+                @click="openPayment(row)"
+              >
+                登记付款
+              </t-button>
+            </template>
+          </t-table>
+          <t-table
+            v-if="accountFilter.mode === 'log'"
+            row-key="id"
+            :data="accounts"
+            :columns="cashColumns"
+            :loading="accountsLoading"
+            size="medium"
+            hover
+          >
+            <template #amount="{row}">{{money(row.amount)}}</template>
+          </t-table>
+          <div class="bottom-box">
+            <com-pagination
+              v-if="accountCount"
+              :total="accountCount"
+              :page="accountFilter.page"
+              :limit="accountFilter.limit"
+              @page-change="changeAccountPage"
+            ></com-pagination>
+          </div>
+        </t-tab-panel>
+      </t-tabs>
+    </t-card>
+    <t-dialog :visible.sync="ruleVisible" header="新增成本规则" :footer="false" width="620px">
+      <t-form label-width="120px">
+        <t-form-item label="商品">
+          <t-select v-model="ruleForm.product_ids" @change="loadOptions" multiple filterable placeholder="选择商品">
+            <t-option v-for="p in products" :key="p.id" :value="p.id" :label="p.name+' #'+p.id"></t-option>
+          </t-select>
+        </t-form-item>
+        <t-form-item label="成本项目">
+          <t-select v-model="ruleForm.option_key" filterable :loading="optionLoading" :disabled="optionLoading || !optionList.length">
+            <t-option v-for="o in optionList" :key="o.key" :value="o.key" :label="o.label"></t-option>
+          </t-select>
+        </t-form-item>
+        <t-form-item label="">
+          <span v-if="ruleForm.product_ids.length!==1">选择单个商品可设置选项加价。多商品仅设置基础成本。</span>
+          <span v-else-if="!optionLoading && !optionList.length">上游商品以已确认的采购单为准。</span>
+          <span v-else>基础成本与选项加价相加。数量项按每单位填写，基础成本必填，可填 0。</span>
+        </t-form-item>
+        <t-form-item label="计费周期">
+          <t-select v-model="ruleForm.cycle" filterable creatable clearable placeholder="留空适用所有周期">
+            <t-option v-for="cycle in cycles" :key="cycle" :value="cycle" :label="cycle"></t-option>
+          </t-select>
+        </t-form-item>
+        <t-form-item label="新购单位成本">
+          <t-input v-model.trim="ruleForm.new_cost" placeholder="留空表示不设规则"></t-input>
+        </t-form-item>
+        <t-form-item label="续费单位成本">
+          <t-input v-model.trim="ruleForm.renew_cost" placeholder="留空表示不设规则"></t-input>
+        </t-form-item>
+        <t-form-item label="生效日期">
+          <t-date-picker v-model="ruleForm.effective"></t-date-picker>
+        </t-form-item>
+        <t-form-item>
+          <t-button :loading="saving" :disabled="optionLoading || !optionList.length" @click="saveRule">保存</t-button>
+          <t-button theme="default" @click="ruleVisible=false">取消</t-button>
+        </t-form-item>
+      </t-form>
+    </t-dialog>
+    <t-dialog :visible.sync="importVisible" header="Excel 导入成本" width="850px" :footer="false">
+      <t-space direction="vertical" size="medium" style="width:100%">
+        <t-space align="center" break-line>
+          <t-select v-model="templateProduct" clearable filterable placeholder="全部自营商品" style="width:240px">
+            <t-option v-for="p in products" :key="p.id" :value="p.id" :label="p.name+' #'+p.id"></t-option>
+          </t-select>
+          <t-link theme="primary" @click="downloadTemplate">下载 Excel 模板</t-link>
+        </t-space>
+        <div>按模板填写新购或续费单位成本。周期留空适用所有周期，金额留空不改，填 0 表示免费。基础成本必填，可填 0。选项加价另计。</div>
+        <div>请保留商品和项目列，生效日期按年-月-日填写。仅支持单表 .xlsx，最大 2 MB，每次最多导入 1000 条规则。</div>
+        <t-space align="center">
+          <input ref="costFile" type="file" accept=".xlsx" style="display:none" @change="readCosts">
+          <t-button theme="default" :disabled="importBusy" @click="$refs.costFile.click()">选择文件并预览</t-button>
+          <span>{{importName}}</span>
+        </t-space>
+        <t-alert v-if="importError" theme="error" :message="importError"></t-alert>
+        <template v-if="importResult">
+          <div>待新增 {{importResult.count}} 条，跳过相同规则 {{importResult.skipped}} 条。已确认订单不变，历史缺成本订单请另行补算。</div>
+          <t-table v-if="importResult.count" size="small" row-key="line" :columns="importColumns" :data="importResult.list" max-height="260">
+            <template #cycle="{row}">{{row.cycle || "所有周期"}}</template>
+            <template #new_cost="{row}">{{row.new_cost || "—"}}</template>
+            <template #renew_cost="{row}">{{row.renew_cost || "—"}}</template>
+          </t-table>
+        </template>
+        <t-space>
+          <t-button :loading="importBusy" :disabled="!importResult || !importResult.count" @click="confirmImport">确认导入</t-button>
+          <t-button theme="default" @click="importVisible=false">取消</t-button>
+        </t-space>
+      </t-space>
+    </t-dialog>
+    <t-dialog :visible.sync="adjustVisible" header="按单修正成本" :footer="false">
+      <t-form label-width="100px">
+        <t-form-item label="订单项">{{selectedOrder.order_no}} · {{selectedOrder.product_name}}</t-form-item>
+        <t-form-item label="成本合计"><t-input v-model.trim="adjustForm.amount"></t-input></t-form-item>
+        <t-form-item label="原因"><t-textarea v-model.trim="adjustForm.note"></t-textarea></t-form-item>
+        <t-form-item>
+          <t-button :loading="saving" @click="saveAdjust">确认修正</t-button>
+          <t-button theme="default" @click="adjustVisible=false">取消</t-button>
+        </t-form-item>
+      </t-form>
+    </t-dialog>
+    <t-dialog :visible.sync="rebateVisible" header="登记采购退回" :footer="false">
+      <t-form label-width="100px">
+        <t-form-item label="订单项">{{selectedOrder.order_no}} · {{selectedOrder.product_name}}</t-form-item>
+        <t-form-item label="退回金额"><t-input v-model.trim="rebateForm.amount"></t-input></t-form-item>
+        <t-form-item label="确认日期"><t-date-picker v-model="rebateForm.date"></t-date-picker></t-form-item>
+        <t-form-item label="备注"><t-textarea v-model.trim="rebateForm.note"></t-textarea></t-form-item>
+        <t-form-item>
+          <t-button :loading="saving" @click="saveRebate">登记</t-button>
+          <t-button theme="default" @click="rebateVisible=false">取消</t-button>
+        </t-form-item>
+      </t-form>
+    </t-dialog>
+    <t-dialog :visible.sync="rebuildVisible" theme="warning" header="补算缺成本订单">
+      <p>
+        支付日期 {{period[0]}} 至 {{period[1]}}，可补算 {{rebuildPreview.eligible || 0}} 项，仍缺成本
+        {{rebuildPreview.missing || 0}} 项，已锁定 {{rebuildPreview.locked || 0}} 项。已确认成本不会覆盖。
+      </p>
+      <template slot="footer">
+        <t-button :loading="saving" @click="runRebuild">确认补算</t-button>
+        <t-button theme="default" @click="rebuildVisible=false">取消</t-button>
+      </template>
+    </t-dialog>
+    <t-dialog :visible.sync="historyVisible" width="860px" header="成本历史" :footer="false">
+      <t-table row-key="id" :data="history" :columns="historyColumns" size="medium"></t-table>
+    </t-dialog>
+    <t-dialog :visible.sync="payableVisible" header="登记供应商应付" :footer="false">
+      <t-form label-width="100px">
+        <t-form-item label="供应商"><t-input v-model.trim="payableForm.supplier"></t-input></t-form-item>
+        <t-form-item label="关联订单"><t-input v-model.trim="payableForm.order_id"></t-input></t-form-item>
+        <t-form-item label="应付金额"><t-input v-model.trim="payableForm.amount"></t-input></t-form-item>
+        <t-form-item label="到期日期"><t-date-picker v-model="payableForm.date"></t-date-picker></t-form-item>
+        <t-form-item label="备注"><t-textarea v-model.trim="payableForm.note"></t-textarea></t-form-item>
+        <t-form-item>
+          <t-button :loading="saving" @click="savePayable">保存</t-button>
+          <t-button theme="default" @click="payableVisible=false">取消</t-button>
+        </t-form-item>
+      </t-form>
+    </t-dialog>
+    <t-dialog :visible.sync="paymentVisible" header="登记已付款（仅记账，不划款）" :footer="false">
+      <t-form label-width="100px">
+        <t-form-item label="付款金额"><t-input v-model.trim="paymentForm.amount"></t-input></t-form-item>
+        <t-form-item label="付款日期"><t-date-picker v-model="paymentForm.date"></t-date-picker></t-form-item>
+        <t-form-item label="备注"><t-textarea v-model.trim="paymentForm.note"></t-textarea></t-form-item>
+        <t-form-item>
+          <t-button :loading="saving" @click="savePayment">保存</t-button>
+          <t-button theme="default" @click="paymentVisible=false">取消</t-button>
+        </t-form-item>
+      </t-form>
+    </t-dialog>
+  </com-config>
+</div>
+<script src="/plugins/addon/six_profit/template/admin/js/six_profit.js"></script>

@@ -1,0 +1,133 @@
+{
+  "component": "SixProfit",
+  "version": "1.1.1",
+  "schema_version": 1,
+  "base_commit": "54337cb54c1469273f1e6f2c887c1dddd813e56a",
+  "variants": {
+    "upgrade": {
+      "root": "public/plugins",
+      "entries": {
+        "addon/six_profit/SixProfit.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/SixProfit.php",
+          "mode": "0644",
+          "sha256": "c838c3e166909da7f79a7188836f61de9448a2f56d061345cc195a50a663dad9"
+        },
+        "addon/six_profit/auth.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/auth.php",
+          "mode": "0644",
+          "sha256": "6199c83848ac8c17714f7e41ebfb900b93687356378655eeea020ba8e1ad6cb2"
+        },
+        "addon/six_profit/config.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/config.php",
+          "mode": "0644",
+          "sha256": "010f5766f57de793fcd4ba7bac708fba15c443730bf9b6e8e92084bd021ea2a0"
+        },
+        "addon/six_profit/controller/AdminController.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/controller/AdminController.php",
+          "mode": "0644",
+          "sha256": "4f5c3f9d1d07a0f40707209ea3b93657230de1855b78704536b090566ee18591"
+        },
+        "addon/six_profit/lang/zh-cn.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/lang/zh-cn.php",
+          "mode": "0644",
+          "sha256": "5345593c6250c5da1e1ab0dc629158584f6be74a5ca7eb17870f4d2413baf282"
+        },
+        "addon/six_profit/logic/Accounts.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/logic/Accounts.php",
+          "mode": "0644",
+          "sha256": "3468b7a41d5f37f4338bc8e3232219c8b335ca86955bea252032a5c340c813a4"
+        },
+        "addon/six_profit/logic/CostSheet.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/logic/CostSheet.php",
+          "mode": "0644",
+          "sha256": "adb7edd4eee4e7976ab875c070bc04d9d2578b10e72abc863c24298e1c419b93"
+        },
+        "addon/six_profit/logic/Costs.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/logic/Costs.php",
+          "mode": "0644",
+          "sha256": "67773f3234b88d5b935946d8b9f9a531b12c97a8a77ced6f0f222d5ec7efa454"
+        },
+        "addon/six_profit/logic/Input.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/logic/Input.php",
+          "mode": "0644",
+          "sha256": "42a5dd7254b97a8dde73df6a4ee193ae9bf20a017b2fe55aa714c6217cbed5ad"
+        },
+        "addon/six_profit/logic/Money.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/logic/Money.php",
+          "mode": "0644",
+          "sha256": "43b596d5e41ee41643b81647d2e8445c5f66e578ab3f482c69a35d989215f063"
+        },
+        "addon/six_profit/logic/Native.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/logic/Native.php",
+          "mode": "0644",
+          "sha256": "146cfc74bb8443194dccbf4a49a6f7107eaad41b511a5550f25040cda76a6ecf"
+        },
+        "addon/six_profit/logic/Options.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/logic/Options.php",
+          "mode": "0644",
+          "sha256": "6f82099bfa7ff48051ecb1610dc343d578b6cfa1ebdbcab4caad9e320b5177f9"
+        },
+        "addon/six_profit/logic/Report.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/logic/Report.php",
+          "mode": "0644",
+          "sha256": "0f0fcc3667725467be656de0b1890d921cf70f84c6973b0999c3880d9917c1a9"
+        },
+        "addon/six_profit/logic/Schema.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/logic/Schema.php",
+          "mode": "0644",
+          "sha256": "6e901e193398d12a3e56319d51b9531168d8598ed0858a5bab1ce02115f2ee14"
+        },
+        "addon/six_profit/logic/Workbook.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/logic/Workbook.php",
+          "mode": "0644",
+          "sha256": "db3722160181c4562887b6d66ca407c5fa11d9883df313f2f13f8226d4c23911"
+        },
+        "addon/six_profit/route.php": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/route.php",
+          "mode": "0644",
+          "sha256": "0d2d8dce66cb2dbce9b9bd6f5acd089dbddcf3fe08b54b06707c290c4c016eeb"
+        },
+        "addon/six_profit/template/admin/index.html": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/template/admin/index.html",
+          "mode": "0644",
+          "sha256": "ef2d7123a5d72ec63e8135fe8783f7b24eb682d3dd8fca3eb3ced9b3cbc5b211"
+        },
+        "addon/six_profit/template/admin/js/six_profit.js": {
+          "source": "overlay",
+          "source_path": "public/plugins/addon/six_profit/template/admin/js/six_profit.js",
+          "mode": "0644",
+          "sha256": "9bd0823f9913ae7d9ee63e53556a5943781a39fd30f9363386e858d59f24b4bd"
+        }
+      },
+      "zip": {
+        "timestamp": [
+          2026,
+          12,
+          16,
+          2,
+          40,
+          0
+        ],
+        "compression": "store",
+        "level": 0
+      }
+    }
+  }
+}
