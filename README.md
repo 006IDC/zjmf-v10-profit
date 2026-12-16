@@ -4,7 +4,7 @@
 
 适用于智简魔方业务系统 V10 10.7.5。升级前请备份账本。
 
-**[智简魔方应用市场下载](https://my.idcsmart.com/shop/shop_detail.html?id=2823)** · [GitHub 安装包 1.1.1](https://github.com/006IDC/zjmf-v10-profit/releases/download/v1.1.1/six_profit-1.1.1.zip) · [提交问题](https://github.com/006IDC/zjmf-v10-profit/issues/new) · [零零陆云计算](https://www.006idc.cn/)
+**[智简魔方应用市场（审核通过后可下载）](https://my.idcsmart.com/shop/shop_detail.html?id=2823)** · [GitHub 安装包 1.1.1](https://github.com/006IDC/zjmf-v10-profit/releases/download/v1.1.1/six_profit-1.1.1.zip) · [提交问题](https://github.com/006IDC/zjmf-v10-profit/issues/new) · [零零陆云计算](https://www.006idc.cn/)
 
 ## 版本与安装
 
