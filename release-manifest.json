@@ -1,8 +1,8 @@
 {
   "component": "SixProfit",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "schema_version": 1,
-  "base_commit": "54337cb54c1469273f1e6f2c887c1dddd813e56a",
+  "base_commit": "d748d8af25500979a0e44e22ab1dadf5edd87a99",
   "variants": {
     "upgrade": {
       "root": "public/plugins",
@@ -11,7 +11,7 @@
           "source": "overlay",
           "source_path": "public/plugins/addon/six_profit/SixProfit.php",
           "mode": "0644",
-          "sha256": "c838c3e166909da7f79a7188836f61de9448a2f56d061345cc195a50a663dad9"
+          "sha256": "d5c118f7cea0db56c2872438eec6513caee3eea9779770452f692913154bfd87"
         },
         "addon/six_profit/auth.php": {
           "source": "overlay",
@@ -29,7 +29,7 @@
           "source": "overlay",
           "source_path": "public/plugins/addon/six_profit/controller/AdminController.php",
           "mode": "0644",
-          "sha256": "4f5c3f9d1d07a0f40707209ea3b93657230de1855b78704536b090566ee18591"
+          "sha256": "eacb3cb1fa2bfb09eade2a481ea69534431c835745f9c10fa61b3651a8b62628"
         },
         "addon/six_profit/lang/zh-cn.php": {
           "source": "overlay",
@@ -71,13 +71,13 @@
           "source": "overlay",
           "source_path": "public/plugins/addon/six_profit/logic/Native.php",
           "mode": "0644",
-          "sha256": "146cfc74bb8443194dccbf4a49a6f7107eaad41b511a5550f25040cda76a6ecf"
+          "sha256": "52a8de7bca8ce5e86178e0a4cbaf4443bf4182c6592a4014bbe4061433354a20"
         },
         "addon/six_profit/logic/Options.php": {
           "source": "overlay",
           "source_path": "public/plugins/addon/six_profit/logic/Options.php",
           "mode": "0644",
-          "sha256": "6f82099bfa7ff48051ecb1610dc343d578b6cfa1ebdbcab4caad9e320b5177f9"
+          "sha256": "dd7a67f2e5387114d73225d34292d9a4ab1769ab44e0b3dba19f7d10ac7d8000"
         },
         "addon/six_profit/logic/Report.php": {
           "source": "overlay",
@@ -101,7 +101,7 @@
           "source": "overlay",
           "source_path": "public/plugins/addon/six_profit/route.php",
           "mode": "0644",
-          "sha256": "0d2d8dce66cb2dbce9b9bd6f5acd089dbddcf3fe08b54b06707c290c4c016eeb"
+          "sha256": "9719fe3455e8ed6154a9508a667eb4be6c5743099685e685242bce1fcd5245ca"
         },
         "addon/six_profit/template/admin/index.html": {
           "source": "overlay",
@@ -120,9 +120,9 @@
         "timestamp": [
           2026,
           12,
-          16,
-          2,
-          40,
+          17,
+          0,
+          0,
           0
         ],
         "compression": "store",

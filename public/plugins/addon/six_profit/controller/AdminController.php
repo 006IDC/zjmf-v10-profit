@@ -2,7 +2,8 @@
 namespace addon\six_profit\controller;
 
 use app\event\controller\PluginAdminBaseController;
-use app\admin\model\{PluginModel,AuthRuleModel};
+use app\admin\model\PluginModel;
+use app\admin\model\AuthRuleModel;
 use InvalidArgumentException;
 
 class AdminController extends PluginAdminBaseController

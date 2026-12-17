@@ -1,7 +1,9 @@
 <?php
 namespace addon\six_profit\logic;
 
-use app\common\model\{ProductModel,ServerModel,UpstreamProductModel};
+use app\common\model\ProductModel;
+use app\common\model\ServerModel;
+use app\common\model\UpstreamProductModel;
 use think\facade\Db;
 
 /** Read local module snapshots only. Never query live servers or use retail prices as costs. */

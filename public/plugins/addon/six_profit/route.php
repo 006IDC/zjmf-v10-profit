@@ -1,5 +1,6 @@
 <?php
-use app\http\middleware\{CheckAdmin,ParamFilter};
+use app\http\middleware\CheckAdmin;
+use app\http\middleware\ParamFilter;
 use think\facade\Route;
 
 Route::group(DIR_ADMIN.'/v1', static function () {

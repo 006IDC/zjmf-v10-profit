@@ -1,7 +1,14 @@
 <?php
 namespace addon\six_profit\logic;
 
-use app\common\model\{ClientModel,HostModel,OrderModel,OrderItemModel,ProductModel,RefundRecordModel,UpstreamOrderModel,UpstreamProductModel};
+use app\common\model\ClientModel;
+use app\common\model\HostModel;
+use app\common\model\OrderModel;
+use app\common\model\OrderItemModel;
+use app\common\model\ProductModel;
+use app\common\model\RefundRecordModel;
+use app\common\model\UpstreamOrderModel;
+use app\common\model\UpstreamProductModel;
 use think\facade\Db;
 
 /** Read-only integration. Native order and refund records remain authoritative. */

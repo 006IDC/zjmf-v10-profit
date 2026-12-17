@@ -4,13 +4,13 @@
 
 适用于智简魔方业务系统 V10 10.7.5。升级前请备份账本。
 
-**[智简魔方应用市场（审核通过后可下载）](https://my.idcsmart.com/shop/shop_detail.html?id=2823)** · [GitHub 安装包 1.1.1](https://github.com/006IDC/zjmf-v10-profit/releases/download/v1.1.1/six_profit-1.1.1.zip) · [提交问题](https://github.com/006IDC/zjmf-v10-profit/issues/new) · [零零陆云计算](https://www.006idc.cn/)
+**[智简魔方应用市场（审核通过后可下载）](https://my.idcsmart.com/shop/shop_detail.html?id=2823)** · [GitHub 安装包 1.1.2](https://github.com/006IDC/zjmf-v10-profit/releases/download/v1.1.2/six_profit-1.1.2.zip) · [提交问题](https://github.com/006IDC/zjmf-v10-profit/issues/new) · [零零陆云计算](https://www.006idc.cn/)
 
 ## 版本与安装
 
-1.1.1 面向 V10 10.7.5。需要 64 位 PHP 7.4 以上、BCMath、mbstring、DOM、ZipArchive 和 V10 原生数据库。沿用系统管理员权限、订单、商品、产品、退款和上游订单模型。无需额外付费插件、消息队列或外部服务。
+1.1.2 面向 V10 10.7.5。需要 64 位 PHP 7.3 或更高版本、BCMath、mbstring、DOM、ZipArchive 和 V10 原生数据库。沿用系统管理员权限、订单、商品、产品、退款和上游订单模型。无需额外付费插件、消息队列或外部服务。
 
-从 1.0.0 或 1.1.0 升级时先备份账本，覆盖同名插件目录并在应用列表执行本地升级。原规则保留为商品基础成本，已经确认的订单不受后续调价影响。
+从 1.0.0、1.1.0 或 1.1.1 升级时先备份账本，覆盖同名插件目录并在应用列表执行本地升级。原规则保留为商品基础成本，已经确认的订单不受后续调价影响。
 
 1. 解压安装包到 V10 的 `public/plugins/`，核对 `addon/six_profit/SixProfit.php`。从源码安装时，只复制 `public/plugins/addon/six_profit/` 到对应目录。
 2. 在管理员后台应用列表安装并启用「成本利润」。从「应用 → 成本利润」打开，默认查看本月。
@@ -62,7 +62,7 @@
 插件只写入自有四张表，菜单、权限及两个事件交由宿主管理。宿主的 `order_paid` 和 `after_host_create_success` 用于尝试确认成本，重复回调保留原值。核心程序、订单和退款表无需修改。
 
 - 运行 `php tests/math_test.php`、`php tests/options_test.php` 和 `node --test tests/admin.test.cjs` 验证金额、分摊、退款和规则优先级。
-- 运行 `python3 tests/package.py /path/to/six_profit-1.1.1.zip` 核验安装包与清单、源码、PHP 和 JavaScript。需要 Python 3、PHP CLI 和 Node.js。
+- 运行 `python3 tests/package.py /path/to/six_profit-1.1.2.zip` 核验安装包与清单、源码、PHP 和 JavaScript。需要 Python 3、PHP CLI 和 Node.js。
 - 集成用例仅限独立的 V10 10.7.5 样例库。导入官方安装样例，安装启用插件，设置独立临时目录和环境变量 `SIX_DISPOSABLE_DB=1`。在加载 V10 的 CLI 引导程序中将已初始化的应用赋给全局 `$app`，再引入 `tests/native_adapter.php`。用例写入合成数据，结束时回滚事务。运行 `python3 tests/verify_excel.py /path/to/profit-check.xlsx` 验证所生成的工作簿。严禁在业务库运行这些用例。
 
 [版本记录](CHANGELOG.md) · [MIT 许可证](LICENSE) · 006IDC
