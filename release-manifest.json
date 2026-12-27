@@ -107,7 +107,7 @@
           "source": "overlay",
           "source_path": "public/plugins/addon/six_profit/template/admin/index.html",
           "mode": "0644",
-          "sha256": "f3d88c69031bd569dfbedbc4950285dd5a4edcd81f5218dfc63711545bc001eb"
+          "sha256": "d0f378d8edbbdc04f26e11c30dac183764090e8632366b7217df3d1e4fe4b8b1"
         },
         "addon/six_profit/template/admin/js/six_profit.js": {
           "source": "overlay",
@@ -122,7 +122,7 @@
           12,
           27,
           13,
-          14,
+          51,
           0
         ],
         "compression": "store",

@@ -1,3 +1,21 @@
+<style>
+@media (max-width: 720px) {
+  .six-profit#content, .six-profit .list-card-container, .six-profit .t-tabs,
+  .six-profit .t-tabs__content, .six-profit .t-tab-panel, .six-profit .t-card__body {
+    min-width: 0; max-width: 100%; box-sizing: border-box;
+  }
+  .six-profit#content { width: 100%; }
+  .six-profit .t-card__body { padding: 12px; }
+  .six-profit .t-tabs__nav, .six-profit .t-table, .six-profit .t-table__content,
+  .six-profit .bottom-box, .six-profit .t-tabs__content {
+    max-width: 100%; overflow-x: auto;
+  }
+  .six-profit .common-header, .six-profit .t-space { flex-wrap: wrap; gap: 8px; max-width: 100%; }
+  body:has(.six-profit) .t-dialog { max-width: calc(100vw - 24px); box-sizing: border-box; padding: 16px; }
+  body:has(.six-profit) .t-dialog__body { max-width: 100%; overflow-x: auto; overflow-wrap: anywhere; }
+  body:has(.six-profit) .t-dialog__footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+}
+</style>
 <div id="content" class="six-profit" v-cloak>
   <com-config>
     <t-card class="list-card-container">

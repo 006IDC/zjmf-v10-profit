@@ -11,5 +11,5 @@ assert entries and 'addon/six_profit/SixProfit.php' in entries
 spec={'component':'SixProfit','version':'1.1.3','schema_version':1,
     'base_commit':'45c1f5b8b0a18a00e1f7b9429a4f421e17da99da',
     'variants':{'upgrade':{'root':'public/plugins','entries':entries,'zip':{
-        'timestamp':[2026,12,27,13,14,0],'compression':'store','level':0}}}}
+        'timestamp':[2026,12,27,13,51,0],'compression':'store','level':0}}}}
 Path('release-manifest.json').write_text(json.dumps(spec,ensure_ascii=False,indent=2)+'\n')
