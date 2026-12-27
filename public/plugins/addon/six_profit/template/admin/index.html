@@ -346,7 +346,7 @@
         <t-button theme="default" @click="rebuildVisible=false">取消</t-button>
       </template>
     </t-dialog>
-    <t-dialog :visible.sync="historyVisible" width="860px" header="成本历史" :footer="false">
+    <t-dialog :visible.sync="historyVisible" width="860px" :header="historyTitle" :footer="false">
       <t-table row-key="id" :data="history" :columns="historyColumns" size="medium"></t-table>
     </t-dialog>
     <t-dialog :visible.sync="payableVisible" header="登记供应商应付" :footer="false">
@@ -375,4 +375,4 @@
     </t-dialog>
   </com-config>
 </div>
-<script src="/plugins/addon/six_profit/template/admin/js/six_profit.js"></script>
+<script src="/plugins/addon/six_profit/template/admin/js/six_profit.js?v=1.1.3"></script>
