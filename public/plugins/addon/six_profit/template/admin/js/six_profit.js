@@ -44,6 +44,8 @@
           payableVisible: false,
           paymentVisible: false,
           historyVisible: false,
+          historySeq: 0,
+          historyTitle: "成本历史",
           ruleForm: { product_ids: [], option_key: "base", cycle: "", new_cost: "", renew_cost: "", effective: "" },
           selectedOrder: {},
           adjustForm: { amount: "", note: "" },
@@ -455,12 +457,17 @@
           }
         },
         async openHistory(row) {
+          const request = ++this.historySeq;
+          this.history = [];
+          this.historyVisible = false;
           try {
             const d = await this.api("history?" + this.qs({ item_id: row.item_id }));
+            if (request !== this.historySeq) return;
+            this.historyTitle = "成本历史 · 订单 #" + row.order_no + " · 订单项 #" + row.item_id;
             this.history = d.list || [];
             this.historyVisible = true;
           } catch (e) {
-            this.error(e);
+            if (request === this.historySeq) this.error(e);
           }
         },
         async previewRebuild() {
