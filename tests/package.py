@@ -38,5 +38,6 @@ with tempfile.TemporaryDirectory() as tmp:
         run(['node', '--check', str(js)], env)
     for case in sorted((repo / 'tests').glob('*_test.php')):
         run(['php','-d','disable_functions=curl_exec,exec,shell_exec,proc_open,popen',str(case)], env)
+    run(["node","--test","tests/selection.test.cjs"],env)
     print(json.dumps({'component':spec['component'], 'version':spec['version'],
         'sha256':sha(archive.read_bytes()), 'members':len(files), 'result':'PASS'}))
